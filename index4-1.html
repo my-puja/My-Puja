@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Puja — Multi-Tab Devotional Web Application</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #FAF6F0;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F2EAE0;
+      --ink-dark: #2B1710;
+      --ink-muted: #6C5549;
+      --saffron: #C84B24;
+      --saffron-hover: #A53917;
+      --saffron-soft: #FDF1EA;
+      --gold: #C8922E;
+      --gold-soft: #FBF1DC;
+      --border: #E8DDD0;
+      --shadow-sm: 0 4px 16px rgba(43, 23, 16, 0.06);
+      --shadow-md: 0 14px 34px rgba(43, 23, 16, 0.12);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-cream);
+      color: var(--ink-dark);
+      line-height: 1.55;
+      padding-bottom: 72px;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 18px; }
+
+    /* Top Utility Bar */
+    .top-strip {
+      background: #2B1710;
+      color: #F6E4C8;
+      font-size: 12px;
+      padding: 7px 0;
+    }
+    .top-strip-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .currency-select {
+      background: rgba(255,255,255,0.13);
+      color: #FFF;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: var(--radius-pill);
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+    }
+    .currency-select option { color: #2B1710; background: #FFF; }
+
+    /* Sticky Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      background: rgba(250, 246, 240, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 72px;
+      gap: 12px;
+      padding: 8px 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FCE7C8, #F4C38A);
+      border: 1.5px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+    }
+    .brand-text strong {
+      display: block;
+      font-family: 'Playfair Display', serif;
+      font-size: 19px;
+      letter-spacing: 0.04em;
+      color: #8F2D14;
+      line-height: 1.05;
+    }
+    .brand-text span { font-size: 10.5px; color: var(--ink-muted); }
+
+    /* Desktop Tab Pill Navigation */
+    .tab-nav {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: #FFF;
+      padding: 5px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { color: var(--saffron); background: var(--saffron-soft); }
+    .tab-btn.active { background: var(--saffron); color: #FFF; }
+
+    /* Search */
+    .search-wrap { position: relative; width: 200px; flex-shrink: 1; }
+    .search-input {
+      width: 100%;
+      padding: 8px 12px 8px 32px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: #FFF;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--saffron); }
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+    .search-results {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 300px;
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-md);
+      display: none;
+      max-height: 320px;
+      overflow-y: auto;
+      z-index: 200;
+    }
+    .search-results.open { display: block; }
+    .search-item {
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--bg-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .search-item:hover { background: var(--saffron-soft); }
+    .search-type {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--saffron);
+      display: block;
+    }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .mudra-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--gold-soft);
+      border: 1px solid #EBD4A7;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      color: #7A5311;
+    }
+    .icon-btn {
+      position: relative;
+      width: 39px;
+      height: 39px;
+      border-radius: 50%;
+      background: #FFF;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+    .icon-btn:hover { background: var(--bg-soft); }
+    .cart-count {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--saffron);
+      color: #FFF;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Tab Views */
+    .tab-view { display: none; padding: 32px 0 40px; }
+    .tab-view.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Common Section Styling */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .page-header h1, .section-title { font-size: clamp(1.7rem, 3.2vw, 2.4rem); margin-bottom: 6px; }
+    .page-header p, .section-sub { color: var(--ink-muted); max-width: 660px; font-size: 14.5px; }
+
+    .section-block { margin-top: 48px; }
+    .section-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--saffron);
+      color: #FFF;
+      padding: 8px 15px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { background: var(--saffron-hover); }
+    .btn-outline {
+      background: #FFF;
+      border: 1px solid var(--border);
+      color: var(--ink-dark);
+      padding: 8px 15px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .btn-outline:hover { border-color: var(--saffron); color: var(--saffron); }
+    .btn-wa {
+      background: #1FA855;
+      color: #FFF;
+      padding: 11px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 13.5px;
+      font-weight: 700;
+      width: 100%;
+    }
+    .btn-wa:hover { background: #188C45; }
+
+    /* Hero */
+    .hero-box { text-align: center; padding: 14px 0 12px; }
+    .hero-box h1 { font-size: clamp(2rem, 4.3vw, 3.2rem); max-width: 820px; margin: 0 auto 10px; }
+    .hero-italic {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.25rem, 2.4vw, 1.85rem);
+      color: #5E4337;
+      margin-bottom: 14px;
+    }
+    .hero-lead { max-width: 650px; margin: 0 auto 22px; color: var(--ink-muted); font-size: 15px; }
+    .stats-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-bottom: 28px; }
+    .stat-item { font-size: 14px; color: var(--ink-muted); }
+    .stat-item strong { color: var(--saffron); font-size: 17px; margin-right: 4px; }
+
+    /* Grids */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+
+    /* Pillar Cards */
+    .pillar-card {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      text-align: left;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.22s, box-shadow 0.22s;
+      display: flex;
+      flex-direction: column;
+    }
+    .pillar-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .pillar-art { height: 156px; position: relative; display: grid; place-items: center; }
+    .art-puja { background: linear-gradient(135deg, #6B1D14, #B8421E, #E29B3F); }
+    .art-chadhawa { background: linear-gradient(135deg, #4A2311, #9A4A1C, #DFA13A); }
+    .art-samagri { background: linear-gradient(135deg, #7C1E22, #B93A2B, #E7B875); }
+    .pillar-symbol { font-size: 54px; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.28)); }
+    .badge-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(255,255,255,0.95);
+      color: var(--ink-dark);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+    .pillar-body { padding: 18px; display: flex; flex-direction: column; flex: 1; }
+    .pillar-body h3 { font-size: 21px; margin-bottom: 6px; }
+    .pillar-body p { font-size: 13.5px; color: var(--ink-muted); margin-bottom: 14px; flex: 1; }
+    .link-cta { color: var(--saffron); font-weight: 700; font-size: 13.5px; }
+
+    /* Catalog Cards */
+    .card {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s;
+    }
+    .card:hover { transform: translateY(-3px); }
+
+    .card-banner {
+      height: 116px;
+      padding: 12px;
+      color: #FFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(135deg, #5A1B14, #A63C1C);
+    }
+    .card-banner.b1 { background: linear-gradient(135deg, #2D2A4A, #733A26); }
+    .card-banner.b2 { background: linear-gradient(135deg, #6E2312, #B8651B); }
+    .card-banner.b3 { background: linear-gradient(135deg, #3B1B18, #7D2626); }
+    .card-banner.b4 { background: linear-gradient(135deg, #1E3A3A, #8C4A22); }
+    .card-banner.b5 { background: linear-gradient(135deg, #4B1D3F, #B34824); }
+
+    .tag-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: rgba(255,255,255,0.2);
+      color: #FFF;
+    }
+    .tag.soft { background: var(--saffron-soft); color: var(--saffron); }
+    .tag.gold { background: var(--gold-soft); color: #7A5311; }
+
+    .card-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+    .card-body h3 { font-size: 16.5px; margin-bottom: 6px; }
+    .card-body p { font-size: 12.5px; color: var(--ink-muted); margin-bottom: 12px; flex: 1; }
+
+    .meta-strip {
+      background: var(--gold-soft);
+      color: #7A5311;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 11px;
+      border-top: 1px solid var(--bg-soft);
+    }
+    .price { font-size: 17px; font-weight: 700; }
+
+    /* Filters Panel */
+    .filter-panel {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    .filter-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .filter-row + .filter-row { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--bg-soft); }
+    .filter-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      min-width: 78px;
+    }
+    .pill-group { display: flex; gap: 7px; flex-wrap: wrap; flex: 1; }
+    .pill {
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--bg-cream);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      transition: all 0.18s;
+    }
+    .pill:hover, .pill.active {
+      background: var(--ink-dark);
+      color: #FFF;
+      border-color: var(--ink-dark);
+    }
+    .filter-select {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-cream);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-dark);
+    }
+
+    /* Samagri */
+    .samagri-art {
+      height: 136px;
+      background: linear-gradient(145deg, #FBF3E8, #EFE0CD);
+      display: grid;
+      place-items: center;
+      font-size: 44px;
+      position: relative;
+    }
+    .inline-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--saffron);
+      color: #FFF;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .inline-stepper button { color: #FFF; font-size: 15px; font-weight: 700; padding: 0 2px; }
+
+    .pincode-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #FFF;
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+    }
+    .pincode-bar input {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      width: 150px;
+      font-size: 13px;
+    }
+
+    /* Full Today's Darshan */
+    .darshan-shell {
+      background: linear-gradient(135deg, #24110B 0%, #482115 55%, #6B3219 100%);
+      color: #FFF9F2;
+      border-radius: 26px;
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      gap: 28px;
+      align-items: center;
+      box-shadow: var(--shadow-md);
+    }
+    .darshan-eyebrow {
+      font-size: 11.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #F4C46D;
+      font-weight: 700;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+    .darshan-shell h1 { font-size: clamp(2rem, 3.5vw, 2.7rem); color: #FFF; margin-bottom: 6px; }
+    .darshan-sub { font-family: 'Playfair Display', serif; font-style: italic; color: #F3D9B1; margin-bottom: 16px; }
+
+    .mantra-box {
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(244,196,109,0.35);
+      border-radius: 14px;
+      padding: 13px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .mantra-box strong { display: block; font-size: 18px; color: #FFE4B0; }
+    .mantra-box span { font-size: 12px; color: rgba(255,255,255,0.8); }
+
+    .day-switcher { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+    .day-btn {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.8);
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+    .day-btn.active { background: #F4C46D; color: #24110B; border-color: #F4C46D; }
+
+    .mala-box {
+      background: rgba(0,0,0,0.22);
+      border: 1px solid rgba(244,196,109,0.28);
+      border-radius: 14px;
+      padding: 13px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .mala-count { font-size: 22px; font-weight: 700; color: #F4C46D; }
+
+    .linked-puja {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sanctum-stage {
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at center 35%, rgba(244,196,109,0.32), rgba(0,0,0,0.4));
+      border: 1px solid rgba(244,196,109,0.35);
+      border-radius: 22px;
+      padding: 26px 18px;
+      text-align: center;
+    }
+    .sound-toggle {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255,255,255,0.15);
+      color: #FFF;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .deity-halo {
+      width: 150px;
+      height: 150px;
+      margin: 10px auto 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,222,148,0.45), rgba(200,75,36,0.12) 68%, transparent 72%);
+      display: grid;
+      place-items: center;
+      border: 1px dashed rgba(244,196,109,0.45);
+    }
+    .deity-emblem {
+      font-size: 74px;
+      transition: transform 0.3s ease, filter 0.3s ease;
+    }
+    .deity-emblem.glow { transform: scale(1.18); filter: drop-shadow(0 0 26px #F4C46D); }
+    .darshan-feedback {
+      min-height: 22px;
+      font-size: 13px;
+      color: #FAD98F;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+    .ritual-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .ritual-chip {
+      background: rgba(255,255,255,0.14);
+      color: #FFF;
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 9px 6px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .ritual-chip:hover { background: var(--saffron); border-color: var(--saffron); }
+    .petal {
+      position: absolute;
+      top: -12px;
+      font-size: 20px;
+      pointer-events: none;
+      animation: fallPetal 1.4s ease-out forwards;
+    }
+    @keyframes fallPetal {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(270px) rotate(170deg); opacity: 0; }
+    }
+
+    /* Panchang */
+    .panchang-hero {
+      background: linear-gradient(135deg, #FFF, #FBF2E4);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+    .panchang-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .p-metric {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+    }
+    .p-metric small {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+    .p-metric strong { font-size: 14.5px; color: var(--ink-dark); }
+    .p-metric.warn strong { color: #B42318; }
+    .p-metric.good strong { color: #166534; }
+
+    details.vidhi-card {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    details.vidhi-card summary {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      list-style: none;
+    }
+    details.vidhi-card summary::after { content: '+'; font-family: sans-serif; color: var(--saffron); font-size: 20px; }
+    details.vidhi-card[open] summary::after { content: '−'; }
+    .vidhi-steps { margin-top: 12px; padding-left: 18px; font-size: 13.5px; color: var(--ink-muted); }
+    .vidhi-steps li { margin-bottom: 6px; }
+
+    /* Video Rail */
+    .video-rail {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scroll-snap-type: x mandatory;
+    }
+    .video-card {
+      flex: 0 0 245px;
+      scroll-snap-align: start;
+      border-radius: 18px;
+      height: 310px;
+      color: #FFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 15px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+    .vc-1 { background: linear-gradient(180deg, rgba(43,23,16,0.2), rgba(43,23,16,0.92)), linear-gradient(135deg, #8F3219, #D78B36); }
+    .vc-2 { background: linear-gradient(180deg, rgba(43,23,16,0.2), rgba(43,23,16,0.92)), linear-gradient(135deg, #3B284D, #A5492B); }
+    .vc-3 { background: linear-gradient(180deg, rgba(43,23,16,0.2), rgba(43,23,16,0.92)), linear-gradient(135deg, #1E443B, #9A6627); }
+    .vc-4 { background: linear-gradient(180deg, rgba(43,23,16,0.2), rgba(43,23,16,0.92)), linear-gradient(135deg, #5F1B24, #C86A2E); }
+    .play-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.94);
+      color: var(--saffron);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      margin: auto;
+    }
+
+    /* Mobile Bottom Tab Bar */
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 150;
+      background: #FFF;
+      border-top: 1px solid var(--border);
+      padding: 6px 4px;
+      justify-content: space-around;
+      box-shadow: 0 -6px 20px rgba(43,23,16,0.08);
+    }
+    .mob-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 4px 6px;
+      border-radius: 10px;
+    }
+    .mob-tab span:first-child { font-size: 16px; }
+    .mob-tab.active { color: var(--saffron); background: var(--saffron-soft); }
+
+    /* Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(28,16,11,0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 300;
+      padding: 14px;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: #FFF;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .tier-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .tier-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 7px;
+      text-align: center;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tier-card.active { border-color: var(--saffron); background: var(--saffron-soft); }
+    .tier-card strong { display: block; font-size: 13.5px; color: var(--ink-dark); margin-top: 2px; }
+
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; margin: 10px 0; }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--bg-soft);
+      gap: 10px;
+      font-size: 13px;
+    }
+    .qty-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 2px 8px;
+    }
+
+    .wa-float {
+      position: fixed;
+      right: 18px;
+      bottom: 76px;
+      z-index: 140;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #25D366;
+      color: #FFF;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      box-shadow: 0 8px 20px rgba(37,211,102,0.35);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 80px;
+      transform: translateX(-50%) translateY(16px);
+      background: #2B1710;
+      color: #FFF;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 400;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    footer {
+      background: #23140E;
+      color: #E7D9CC;
+      padding: 40px 0 24px;
+      margin-top: 28px;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      color: #C7B4A4;
+    }
+
+    @media (max-width: 1080px) {
+      .tab-nav { display: none; }
+      .mobile-bottom-nav { display: flex; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+      .darshan-shell { grid-template-columns: 1fr; }
+      .panchang-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .search-wrap, .mudra-badge { display: none; }
+      .grid-4, .grid-3, .grid-2, .panchang-grid, .tier-grid { grid-template-columns: 1fr; }
+      .ritual-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Utility Bar -->
+  <div class="top-strip">
+    <div class="container top-strip-inner">
+      <div>🪔 Verified Temple Purohits · Sankalp Video on WhatsApp · Global Booking</div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <label for="currencySelect">Region:</label>
+        <select id="currencySelect" class="currency-select">
+          <option value="IN">🇮🇳 India (INR ₹)</option>
+          <option value="US">🇺🇸 USA (USD $)</option>
+          <option value="UK">🇬🇧 UK (GBP £)</option>
+          <option value="CA">🇨🇦 Canada (CAD C$)</option>
+          <option value="AE">🇦🇪 UAE (AED)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header>
+    <div class="container nav-inner">
+      <div class="brand" onclick="switchTab('home')">
+        <div class="brand-icon">🪔</div>
+        <div class="brand-text">
+          <strong>MY PUJA</strong>
+          <span>सर्वे भवन्तु सुखिनः</span>
+        </div>
+      </div>
+
+      <nav class="tab-nav" id="desktopNav" aria-label="App Tabs">
+        <button class="tab-btn active" data-tab="home" onclick="switchTab('home')">Home</button>
+        <button class="tab-btn" data-tab="pujas" onclick="switchTab('pujas')">All Pujas</button>
+        <button class="tab-btn" data-tab="chadhawa" onclick="switchTab('chadhawa')">Chadhawa</button>
+        <button class="tab-btn" data-tab="shop" onclick="switchTab('shop')">E-Shop</button>
+        <button class="tab-btn" data-tab="darshan" onclick="switchTab('darshan')">Darshan</button>
+        <button class="tab-btn" data-tab="temples" onclick="switchTab('temples')">Temples</button>
+        <button class="tab-btn" data-tab="panchang" onclick="switchTab('panchang')">Panchang</button>
+      </nav>
+
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="globalSearch" class="search-input" type="search" placeholder="Search puja, temple..." autocomplete="off" />
+        <div id="searchResults" class="search-results"></div>
+      </div>
+
+      <div class="nav-actions">
+        <div class="mudra-badge" title="Punya Mudra Loyalty Balance">🪙 <span id="mudraPoints">25</span></div>
+        <button class="icon-btn" id="openCartBtn" aria-label="Open Cart">
+          🛍️
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== TAB 1: HOME ==================== -->
+    <section id="view-home" class="tab-view active">
+      <div class="hero-box">
+        <h1>Online puja and chadhawa at India's sacred temples.</h1>
+        <div class="hero-italic">Pure puja samagri &amp; daily darshan for your home mandir.</div>
+        <p class="hero-lead">
+          Book authentic Vedic rituals performed in your family's name and gotra by verified temple purohits, with Sankalp video delivered straight to your WhatsApp.
+        </p>
+
+        <div class="stats-bar">
+          <div class="stat-item"><strong>75+</strong> Temples</div>
+          <div class="stat-item"><strong>12,000+</strong> Pujas Completed</div>
+          <div class="stat-item"><strong>18+</strong> Countries</div>
+          <div class="stat-item"><strong>4.8 ★</strong> Devotee Rating</div>
+        </div>
+
+        <div class="grid-3">
+          <div class="pillar-card" onclick="switchTab('pujas')">
+            <div class="pillar-art art-puja">
+              <span class="badge-pill">Moolank · Rashi · Temples</span>
+              <span class="pillar-symbol">🕉️</span>
+            </div>
+            <div class="pillar-body">
+              <h3>Online Puja</h3>
+              <p>Shaktipeeth havans, Jyotirlinga Rudrabhishek, and personalized Moolank &amp; Rashi Shanti rituals.</p>
+              <span class="link-cta">Browse All Pujas →</span>
+            </div>
+          </div>
+
+          <div class="pillar-card" onclick="switchTab('chadhawa')">
+            <div class="pillar-art art-chadhawa">
+              <span class="badge-pill">Video in 48–72 hrs</span>
+              <span class="pillar-symbol">🌺</span>
+            </div>
+            <div class="pillar-body">
+              <h3>Chadhawa by Deity</h3>
+              <p>Offer flowers, vastra, nariyal, bhog, and akhand deep directly at the sanctum on your behalf.</p>
+              <span class="link-cta">Offer a Chadhawa →</span>
+            </div>
+          </div>
+
+          <div class="pillar-card" onclick="switchTab('shop')">
+            <div class="pillar-art art-samagri">
+              <span class="badge-pill">2–3 Day India Delivery</span>
+              <span class="pillar-symbol">🪔</span>
+            </div>
+            <div class="pillar-body">
+              <h3>Puja Samagri E-Shop</h3>
+              <p>Temple-grade incense, charcoal-free dhoop cones, Sambrani havan cups, and complete festival kits.</p>
+              <span class="link-cta">Visit E-Shop →</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Pujas Preview -->
+      <div class="section-block">
+        <div class="section-head-row">
+          <div>
+            <h2 class="section-title">Featured Temple Pujas</h2>
+            <p class="section-sub">Most booked rituals this week across Shaktipeeths and Jyotirlingas.</p>
+          </div>
+          <button class="btn-outline" onclick="switchTab('pujas')">View All Pujas (Moolank &amp; Rashi) →</button>
+        </div>
+        <div class="grid-4" id="homePujaGrid"></div>
+      </div>
+
+      <!-- Quick Darshan Promo Banner -->
+      <div class="section-block">
+        <div style="background:linear-gradient(135deg,#2B1710,#6B3219); color:#FFF; border-radius:22px; padding:26px 28px; display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap;">
+          <div>
+            <span class="darshan-eyebrow">INTERACTIVE SANCTUM</span>
+            <h2 class="serif" style="color:#FFF; font-size:26px; margin-bottom:4px;">Perform Today's Darshan &amp; Earn Punya Mudra</h2>
+            <p style="color:#EED7BD; font-size:14px;">Offer flowers, circle the aarti lamp, ring the shankha, and complete your 108 mantra jap.</p>
+          </div>
+          <button class="btn-primary" style="padding:11px 22px; font-size:14px;" onclick="switchTab('darshan')">Open Today's Darshan →</button>
+        </div>
+      </div>
+
+      <!-- Featured Samagri Preview -->
+      <div class="section-block">
+        <div class="section-head-row">
+          <div>
+            <h2 class="section-title">Bestselling Puja Samagri</h2>
+            <p class="section-sub">Pure ingredients curated for daily home aarti and festive occasions.</p>
+          </div>
+          <button class="btn-outline" onclick="switchTab('shop')">Open Full E-Shop →</button>
+        </div>
+        <div class="grid-4" id="homeSamagriGrid"></div>
+      </div>
+
+      <!-- Video Stories -->
+      <div class="section-block">
+        <div class="section-head-row">
+          <div>
+            <h2 class="section-title">Devotee &amp; Purohit Stories</h2>
+            <p class="section-sub">Tap any vertical card to preview the story player layout.</p>
+          </div>
+        </div>
+        <div class="video-rail" id="videoRail"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ALL PUJAS ==================== -->
+    <section id="view-pujas" class="tab-view">
+      <div class="page-header">
+        <div>
+          <h1>All Online Temple Pujas</h1>
+          <p>Filter rituals by tradition, your birth number (**Moolank 1–9**), or your **Rashi** to find the right Sankalp seva.</p>
+        </div>
+        <button class="btn-outline" onclick="resetPujaFilters()">Reset Filters</button>
+      </div>
+
+      <div class="filter-panel">
+        <div class="filter-row">
+          <span class="filter-label">Category</span>
+          <div class="pill-group" id="pujaCatPills"></div>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label">Moolank</span>
+          <div class="pill-group" id="moolankPills"></div>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label">Rashi</span>
+          <select id="rashiSelect" class="filter-select" onchange="setRashiFilter(this.value)">
+            <option value="All">All 12 Rashis</option>
+            <option value="Mesh">Mesh (Aries)</option>
+            <option value="Vrishabh">Vrishabh (Taurus)</option>
+            <option value="Mithun">Mithun (Gemini)</option>
+            <option value="Kark">Kark (Cancer)</option>
+            <option value="Simha">Simha (Leo)</option>
+            <option value="Kanya">Kanya (Virgo)</option>
+            <option value="Tula">Tula (Libra)</option>
+            <option value="Vrishchik">Vrishchik (Scorpio)</option>
+            <option value="Dhanu">Dhanu (Sagittarius)</option>
+            <option value="Makar">Makar (Capricorn)</option>
+            <option value="Kumbh">Kumbh (Aquarius)</option>
+            <option value="Meen">Meen (Pisces)</option>
+          </select>
+          <span id="pujaCountLabel" style="font-size:13px; color:var(--ink-muted); margin-left:auto;"></span>
+        </div>
+      </div>
+
+      <div class="grid-4" id="allPujaGrid"></div>
+    </section>
+
+    <!-- ==================== TAB 3: CHADHAWA BY DEITY ==================== -->
+    <section id="view-chadhawa" class="tab-view">
+      <div class="page-header">
+        <div>
+          <h1>Chadhawa by Deity</h1>
+          <p>Choose a sacred offering basket presented directly at the temple sanctum in your name. Video delivered on WhatsApp in 48–72 hours.</p>
+        </div>
+      </div>
+
+      <div class="filter-panel">
+        <div class="filter-row">
+          <span class="filter-label">Select Deity</span>
+          <div class="pill-group" id="deityChadhawaPills"></div>
+        </div>
+      </div>
+
+      <div class="grid-3" id="chadhawaGrid"></div>
+    </section>
+
+    <!-- ==================== TAB 4: E-SHOP ==================== -->
+    <section id="view-shop" class="tab-view">
+      <div class="page-header">
+        <div>
+          <h1>Puja Samagri E-Shop</h1>
+          <p>Authentic temple fragrances, havan essentials, yantras, and festival kits. Adjust quantities directly on cards or redeem Punya Mudra in your cart.</p>
+        </div>
+      </div>
+
+      <div class="pincode-bar">
+        <strong style="font-size:13px;">📦 Check India Delivery:</strong>
+        <input id="pincodeInput" type="text" maxlength="6" placeholder="Enter 6-digit PIN" />
+        <button class="btn-outline" onclick="checkPincode()">Check</button>
+        <span id="pincodeMsg" style="font-size:13px; color:var(--ink-muted);">Free shipping on orders above ₹799</span>
+      </div>
+
+      <div class="filter-panel">
+        <div class="filter-row">
+          <span class="filter-label">Category</span>
+          <div class="pill-group" id="shopCatPills"></div>
+        </div>
+      </div>
+
+      <div class="grid-4" id="shopGrid"></div>
+    </section>
+
+    <!-- ==================== TAB 5: FULL TODAY'S DARSHAN ==================== -->
+    <section id="view-darshan" class="tab-view">
+      <div class="darshan-shell">
+        <div>
+          <span class="darshan-eyebrow" id="darshanDayLabel">TODAY'S DARSHAN</span>
+          <h1 id="darshanDeity">Lord Vishnu</h1>
+          <div class="darshan-sub" id="darshanDesc">The preserver who holds everything in balance.</div>
+
+          <div class="mantra-box">
+            <div>
+              <strong id="darshanMantra">ॐ नमो नारायणाय</strong>
+              <span id="darshanMantraEn">Om Namo Narayanaya · Chant 108 times</span>
+            </div>
+            <button class="btn-outline" style="padding:6px 12px; font-size:12px;" id="copyMantraBtn" onclick="copyMantra()">Copy</button>
+          </div>
+
+          <div class="day-switcher" id="daySwitcher"></div>
+
+          <div class="mala-box">
+            <div>
+              <small style="display:block; font-size:11px; color:#F4C46D; font-weight:700;">DIGITAL JAP MALA (108 BEADS)</small>
+              <div class="mala-count"><span id="malaCount">0</span> / 108</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-primary" onclick="incrementMala()">📿 Chant +1</button>
+              <button class="day-btn" onclick="resetMala()">Reset</button>
+            </div>
+          </div>
+
+          <div class="linked-puja">
+            <div>
+              <small style="display:block; font-size:11px; color:#F4C46D; font-weight:700;">RECOMMENDED DEITY PUJA</small>
+              <strong id="linkedPujaTitle" style="font-size:14px;">Vishnu Sahasranama</strong>
+            </div>
+            <button class="btn-primary" id="linkedPujaBtn">Book Seva</button>
+          </div>
+        </div>
+
+        <div class="sanctum-stage" id="darshanStage">
+          <button class="sound-toggle" id="soundToggleBtn" onclick="toggleBellSound()">🔔 Bell: ON</button>
+          <div class="deity-halo">
+            <div class="deity-emblem" id="deityIcon">🪷</div>
+          </div>
+          <div class="darshan-feedback" id="darshanFeedback">Tap any offering below to perform virtual seva (+5 Punya Mudra)</div>
+          <div class="ritual-grid">
+            <button class="ritual-chip" onclick="doOffering('🌸', 'पुष्प अर्पण · Fresh flowers offered')">🌸 पुष्प Pushpa</button>
+            <button class="ritual-chip" onclick="doOffering('🪔', 'आरती · Sacred flame circled')">🪔 आरती Aarti</button>
+            <button class="ritual-chip" onclick="doOffering('🥣', 'भोग · Naivedya bhog presented')">🥣 भोग Bhog</button>
+            <button class="ritual-chip" onclick="doOffering('🥥', 'चढ़ावा · Sacred coconut offered')">🥥 चढ़ावा Chadhawa</button>
+            <button class="ritual-chip" onclick="doOffering('🧣', 'वस्त्र · Shubh vastra offered')">🧣 वस्त्र Vastra</button>
+            <button class="ritual-chip" onclick="doOffering('🐚', 'शंखनाद · Conch resonated')">🐚 शंखनाद Shankh</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: TEMPLES ==================== -->
+    <section id="view-temples" class="tab-view">
+      <div class="page-header">
+        <div>
+          <h1>Sacred Temple Directory</h1>
+          <p>Explore verified partner temples across Indian states. Book a custom Sankalp directly at any temple.</p>
+        </div>
+      </div>
+
+      <div class="filter-panel">
+        <div class="filter-row">
+          <span class="filter-label">State</span>
+          <div class="pill-group" id="templeStatePills"></div>
+        </div>
+      </div>
+
+      <div class="grid-3" id="templeGrid"></div>
+    </section>
+
+    <!-- ==================== TAB 7: PANCHANG ==================== -->
+    <section id="view-panchang" class="tab-view">
+      <div class="page-header">
+        <div>
+          <h1>Daily Panchang &amp; Puja Vidhi</h1>
+          <p>Check auspicious Muhurat, Rahu Kaal, and daily spiritual recommendations for any date.</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <label for="panchangDatePicker" style="font-size:13px; font-weight:700;">Select Date:</label>
+          <input type="date" id="panchangDatePicker" class="filter-select" onchange="renderPanchang()" />
+        </div>
+      </div>
+
+      <div class="panchang-hero">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <span class="tag soft" id="panchangWeekdayTag">TODAY</span>
+            <h2 class="serif" id="panchangFormattedDate" style="margin-top:6px;">Loading...</h2>
+          </div>
+          <button class="btn-primary" onclick="switchTab('darshan')">Perform Today's Darshan →</button>
+        </div>
+
+        <div class="panchang-grid">
+          <div class="p-metric">
+            <small>Vedic Vara &amp; Deity</small>
+            <strong id="pVaraDeity">—</strong>
+          </div>
+          <div class="p-metric">
+            <small>Tithi (Lunar Phase)</small>
+            <strong id="pTithi">—</strong>
+          </div>
+          <div class="p-metric">
+            <small>Nakshatra</small>
+            <strong id="pNakshatra">—</strong>
+          </div>
+          <div class="p-metric">
+            <small>Sunrise / Sunset (IST)</small>
+            <strong>06:14 AM · 05:06 PM</strong>
+          </div>
+          <div class="p-metric good">
+            <small>Abhijit Muhurat (Auspicious)</small>
+            <strong>11:54 AM – 12:38 PM</strong>
+          </div>
+          <div class="p-metric warn">
+            <small>Rahu Kaal (Avoid New Starts)</small>
+            <strong id="pRahuKaal">—</strong>
+          </div>
+          <div class="p-metric good">
+            <small>Brahma Muhurat</small>
+            <strong>04:42 AM – 05:30 AM</strong>
+          </div>
+          <div class="p-metric">
+            <small>Recommended Seva</small>
+            <strong id="pRecommendedSeva">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <h3 class="serif" style="font-size:22px; margin-bottom:14px;">Upcoming Auspicious Days</h3>
+          <div class="card" style="padding:16px; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--bg-soft);">
+              <div>
+                <strong>Paush Purnima &amp; Satyanarayan Vrat</strong>
+                <div style="font-size:12px; color:var(--ink-muted);">Ideal for Vishnu Archana &amp; Ganga Deepdaan</div>
+              </div>
+              <button class="btn-outline" onclick="switchTab('pujas')">Book</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--bg-soft);">
+              <div>
+                <strong>Makar Sankranti / Poush Parbon</strong>
+                <div style="font-size:12px; color:var(--ink-muted);">Surya Shanti Puja &amp; Til-Gud Daan Seva</div>
+              </div>
+              <button class="btn-outline" onclick="switchTab('chadhawa')">Offer</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong>Vasant Panchami · Saraswati Puja</strong>
+                <div style="font-size:12px; color:var(--ink-muted);">Vidya-Buddhi Archana &amp; Home Puja Samagri Kit</div>
+              </div>
+              <button class="btn-outline" onclick="switchTab('shop')">Shop Kit</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="serif" style="font-size:22px; margin-bottom:14px;">Home Puja Vidhi Guides</h3>
+          <details class="vidhi-card" open>
+            <summary>Daily 5-Minute Morning Aarti Vidhi</summary>
+            <ol class="vidhi-steps">
+              <li>Clean the home mandir and sprinkle a few drops of Ganga Jal.</li>
+              <li>Light a pure cow-ghee or sesame oil diya facing East or North.</li>
+              <li>Offer fresh flowers (pushpa) and incense/dhoop while ringing the bell.</li>
+              <li>Chant today's weekday mantra 11 or 108 times and distribute prasad.</li>
+            </ol>
+          </details>
+          <details class="vidhi-card">
+            <summary>How Online Sankalp Works on My Puja</summary>
+            <ol class="vidhi-steps">
+              <li>Choose your temple ritual and enter Devotee Name(s) and Gotra.</li>
+              <li>Our verified purohit recites your exact Sankalp before starting the ritual.</li>
+              <li>Receive the recorded Sankalp &amp; Havan video on WhatsApp within 48–72 hours.</li>
+            </ol>
+          </details>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong class="serif" style="color:#FFF; font-size:18px;">MY PUJA</strong> · Authentic Temple Pujas, Chadhawa &amp; Pure Samagri</div>
+      <div>📞 +91 98000 00000 · ✉️ namaste@mypuja.in · © 2026 My Puja</div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" id="mobileNav" aria-label="Mobile Navigation">
+    <button class="mob-tab active" data-tab="home" onclick="switchTab('home')"><span>🏠</span><span>Home</span></button>
+    <button class="mob-tab" data-tab="pujas" onclick="switchTab('pujas')"><span>🕉️</span><span>Pujas</span></button>
+    <button class="mob-tab" data-tab="chadhawa" onclick="switchTab('chadhawa')"><span>🌺</span><span>Chadhawa</span></button>
+    <button class="mob-tab" data-tab="shop" onclick="switchTab('shop')"><span>🛍️</span><span>Shop</span></button>
+    <button class="mob-tab" data-tab="darshan" onclick="switchTab('darshan')"><span>🪷</span><span>Darshan</span></button>
+    <button class="mob-tab" data-tab="temples" onclick="switchTab('temples')"><span>🛕</span><span>Temples</span></button>
+    <button class="mob-tab" data-tab="panchang" onclick="switchTab('panchang')"><span>📅</span><span>Panchang</span></button>
+  </nav>
+
+  <!-- Floating WhatsApp -->
+  <a class="wa-float" id="waFloatLink" target="_blank" rel="noopener" aria-label="WhatsApp Support">💬</a>
+
+  <!-- Sankalp Booking Modal -->
+  <div class="overlay" id="bookingOverlay">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Book Seva</h3>
+        <button onclick="closeModal('bookingOverlay')" style="font-size:20px;">✕</button>
+      </div>
+      <p id="modalSubtitle" style="font-size:12.5px; color:var(--ink-muted); margin-bottom:12px;"></p>
+
+      <div id="tierWrap">
+        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Select Sankalp Package:</div>
+        <div class="tier-grid" id="tierGrid"></div>
+      </div>
+
+      <form id="bookingForm" onsubmit="submitBooking(event)">
+        <div class="field">
+          <label for="devoteeName">Devotee Name(s) for Sankalp</label>
+          <input id="devoteeName" type="text" required placeholder="e.g., Rahul &amp; Priya Ghosh" />
+        </div>
+        <div class="field">
+          <label for="devoteeGotra">Gotra (optional)</label>
+          <input id="devoteeGotra" type="text" placeholder="e.g., Kashyap (leave blank if unknown)" />
+        </div>
+        <div class="field">
+          <label for="devoteePhone">WhatsApp Number (for Video Proof)</label>
+          <input id="devoteePhone" type="tel" required placeholder="+91 98XXX XXXXX" />
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="needPrasad" onchange="togglePrasadAddress()" />
+          Deliver Blessed Prasad Box to my address (India)
+        </label>
+        <div class="field" id="prasadAddressWrap" style="display:none;">
+          <label for="prasadAddress">Delivery Address &amp; Pincode</label>
+          <textarea id="prasadAddress" rows="2" placeholder="Flat/House, Street, City, State, PIN"></textarea>
+        </div>
+        <div style="display:grid; gap:9px; margin-top:12px;">
+          <button type="button" class="btn-wa" onclick="sendBookingToWhatsApp()">💬 Book Instantly via WhatsApp</button>
+          <button type="submit" class="btn-primary" style="padding:11px; width:100%;" id="modalSubmitBtn">Confirm Sankalp (Demo)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div class="overlay" id="cartOverlay">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Your Samagri Cart</h3>
+        <button onclick="closeModal('cartOverlay')" style="font-size:20px;">✕</button>
+      </div>
+      <div id="cartItems"></div>
+      <label class="checkbox-row" id="redeemMudraRow" style="display:none; background:var(--gold-soft); padding:8px 11px; border-radius:10px; color:#7A5311;">
+        <input type="checkbox" id="redeemMudraChk" onchange="updateCartUI()" />
+        <span id="redeemMudraLabel">Redeem Punya Mudra</span>
+      </label>
+      <div style="display:flex; justify-content:space-between; font-weight:700; margin:14px 0; font-size:16px;">
+        <span>Total Payable</span>
+        <span id="cartTotal">₹0</span>
+      </div>
+      <div style="display:grid; gap:9px;">
+        <button class="btn-wa" onclick="checkoutCartWhatsApp()">💬 Order Cart on WhatsApp</button>
+        <button class="btn-primary" style="padding:11px; width:100%;" onclick="checkoutCartDemo()">Proceed to Payment Gateway Hook</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Video Preview Modal -->
+  <div class="overlay" id="videoOverlay">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="videoModalTitle">Devotee Story</h3>
+        <button onclick="closeModal('videoOverlay')" style="font-size:20px;">✕</button>
+      </div>
+      <div style="background:#1D100C; color:#FFF; border-radius:14px; padding:30px 18px; text-align:center; margin-bottom:12px;">
+        <div style="font-size:40px; margin-bottom:8px;">🎬</div>
+        <p id="videoModalQuote" class="serif" style="font-size:17px; color:#F8DEC0; margin-bottom:10px;"></p>
+        <small style="color:#BBA595;">Plug your YouTube iframe or MP4 URL into <code>videoStories</code> to play live video here.</small>
+      </div>
+      <div id="videoModalMeta" style="font-size:12.5px; color:var(--ink-muted);"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const WHATSAPP_NUMBER = '919800000000';
+
+    const currencies = {
+      IN: { symbol: '₹', rate: 1 },
+      US: { symbol: '$', rate: 0.012 },
+      UK: { symbol: '£', rate: 0.0095 },
+      CA: { symbol: 'C$', rate: 0.0165 },
+      AE: { symbol: 'AED ', rate: 0.044 }
+    };
+
+    // ======= DATA =======
+    const pujas = [
+      { id: 'p1', cat: 'Shaktipeeth', temple: 'Kalighat Shaktipeeth, Kolkata', title: 'Maa Kali Raksha Kavach & 1,008 Ahuti Havan', desc: 'Shakti protection ritual to clear obstacles and shield your household.', priceInr: 851, moolank: [9, 8], rashi: ['Mesh', 'Vrishchik', 'Makar'], banner: '' },
+      { id: 'p2', cat: 'Jyotirlinga', temple: 'Kashi Vishwanath Dham, Varanasi', title: 'Laghu Rudrabhishek & Panchamrit Snan', desc: 'Traditional Vedic Rudra chanting with Ganga Jal, milk, and bilva leaves.', priceInr: 1101, moolank: [2, 7], rashi: ['Kark', 'Kumbh', 'Meen'], banner: 'b1' },
+      { id: 'p3', cat: 'Moolank', temple: 'Konark Surya Kshetra, Odisha', title: 'Moolank 1 Surya Dhan-Safalta & Aditya Hridayam', desc: 'Strengthens leadership, career authority, and vitality for Moolank 1 natives.', priceInr: 751, moolank: [1], rashi: ['Simha', 'Mesh'], banner: 'b2' },
+      { id: 'p4', cat: 'Moolank', temple: 'Brihaspati Mandir, Varanasi', title: 'Moolank 3 Devguru Career & Vidya Siddhi Puja', desc: 'Invokes Jupiter blessings for wisdom, promotions, and family harmony.', priceInr: 851, moolank: [3], rashi: ['Dhanu', 'Meen'], banner: 'b4' },
+      { id: 'p5', cat: 'Dosha Shanti', temple: 'Hanuman Garhi, Ayodhya', title: 'Shani Sade Sati & 7,008 Hanuman Beej Mantra', desc: 'Relieves Shani Mahadasha delays and grants courage and steadiness.', priceInr: 651, moolank: [8, 9], rashi: ['Makar', 'Kumbh', 'Meen'], banner: 'b3' },
+      { id: 'p6', cat: 'Rashi', temple: 'Chintamani Ganesh, Ujjain', title: '108 Atharvashirsha Paath & Ketu Shanti', desc: 'Removes hidden hurdles and aligns focus before major milestones.', priceInr: 751, moolank: [4, 5, 7], rashi: ['Mithun', 'Kanya', 'Vrishabh'], banner: 'b2' },
+      { id: 'p7', cat: 'Shaktipeeth', temple: 'Tarapith Shaktipeeth, West Bengal', title: 'Maa Tara Tantrokta Shakti Archana & Havan', desc: 'Sacred Shakti ritual for breakthrough during intense life challenges.', priceInr: 1251, moolank: [4, 8, 9], rashi: ['Vrishchik', 'Mesh', 'Kumbh'], banner: 'b5' },
+      { id: 'p8', cat: 'Moolank', temple: 'Mahalakshmi Mandir, Kolhapur', title: 'Moolank 6 Shukra Vivah & Mahalakshmi Suktam', desc: 'Enhances marital harmony, creative prosperity, and household grace.', priceInr: 951, moolank: [6, 2], rashi: ['Vrishabh', 'Tula', 'Kark'], banner: 'b1' }
+    ];
+
+    const chadhawas = [
+      { id: 'c1', deity: 'Maa Durga / Kali', temple: 'Kalighat Shaktipeeth, Kolkata', offerings: '3 Offerings · Hibiscus Garland, Nariyal, Sindoor', title: 'Maa Kali Nazar Mukti & Protection Chadhawa', desc: 'Presented inside the sanctum with family name sankalp and video proof.', priceInr: 351 },
+      { id: 'c2', deity: 'Devguru Brihaspati', temple: 'Brihaspati Dham, Kashi', offerings: '7 Offerings · Chana Dal, Yellow Vastra, Haldi, Diya', title: 'Vidya-Buddhi & Career Growth Guru Chadhawa', desc: 'Ideal for students, professionals, and auspicious marriage prospects.', priceInr: 851 },
+      { id: 'c3', deity: 'Lord Ganesh', temple: 'Chintamani Ganesh, Ujjain', offerings: '5 Offerings · Durva, Modak Bhog, Red Vastra, Nariyal', title: 'Vighnaharta Shubh Aarambh Chadhawa', desc: 'Seek auspicious beginnings for a new home, business, or project.', priceInr: 501 },
+      { id: 'c4', deity: 'Lord Hanuman', temple: 'Hanuman Garhi, Ayodhya', offerings: '5 Offerings · Sindoor Chola, Boondi Ladoo, Chameli Tel', title: 'Sankat Mochan Bal-Buddhi Chadhawa', desc: 'Offered on Tuesday or Saturday for fearlessness and Shani relief.', priceInr: 551 },
+      { id: 'c5', deity: 'Khatu Shyam Baba', temple: 'Khatu Shyam Ji, Rajasthan', offerings: '6 Offerings · Nishan Flag, Rose Attar, Churma Bhog', title: 'Haare Ka Sahara Nishan & Attar Chadhawa', desc: 'Traditional Khatu Shyam seva for business revival and peace of mind.', priceInr: 751 },
+      { id: 'c6', deity: 'Lord Krishna', temple: 'Vrindavan Dham, Mathura', offerings: '5 Offerings · Tulsi Mala, Makhan Mishri, Mor Pankh', title: 'Banke Bihari Prem & Sukh-Shanti Chadhawa', desc: 'Brings emotional warmth, devotion, and family harmony.', priceInr: 651 },
+      { id: 'c7', deity: 'Shani Dev', temple: 'Shani Shingnapur Kshetra', offerings: '4 Offerings · Til Tel, Black Sesame, Blue Flowers, Diya', title: 'Shani Dosh Nivaran Tel & Deepdaan Chadhawa', desc: 'Traditional Saturday offering for karmic balance and stability.', priceInr: 451 }
+    ];
+
+    const samagriItems = [
+      { id: 's1', cat: 'Incense Sticks', icon: '🌿', title: 'Kashi Chandan Bamboo-less Agarbatti (60)', desc: 'Pure sandalwood and vetiver morning aarti sticks.', priceInr: 240 },
+      { id: 's2', cat: 'Dhoop Cones', icon: '🕯️', title: 'Vrindavan Jasmine Dhoop Cones (40 pcs)', desc: 'Charcoal-free floral temple cones with brass holder.', priceInr: 320 },
+      { id: 's3', cat: 'Havan Cups', icon: '🔥', title: 'Loban & Guggal Sambrani Havan Cups (24)', desc: 'Cow-dung cups filled with natural purifying resins.', priceInr: 420 },
+      { id: 's4', cat: 'Puja Kits', icon: '🧺', title: 'Complete Griha Shanti & Festival Kit', desc: 'Roli, akshat, mouli, camphor, ghee wicks, and incense.', priceInr: 699 },
+      { id: 's5', cat: 'Idols & Yantras', icon: '🔱', title: 'Energized Brass Sri Yantra (3x3 inch)', desc: 'Traditional geometric brass yantra for home mandir.', priceInr: 899 },
+      { id: 's6', cat: 'Aura Sprays', icon: '🌸', title: 'Kashi Dawn Camphor & Rose Temple Spray', desc: 'Instant sacred sanctum freshness for home & office.', priceInr: 499 },
+      { id: 's7', cat: 'Puja Kits', icon: '🎁', title: 'Lakshmi-Ganesh Daily Aarti Combo', desc: 'Brass diya, cotton batti jar, camphor tin, and dhoop.', priceInr: 550 },
+      { id: 's8', cat: 'Havan Cups', icon: '🪵', title: '21-Herb Navgrah Havan Samagri Jar (500g)', desc: 'Ayurvedic blend of herbs, barley, til, and mango wood.', priceInr: 480 }
+    ];
+
+    const temples = [
+      { id: 't1', state: 'West Bengal', city: 'Kolkata', name: 'Kalighat Shaktipeeth', deity: 'Maa Dakshina Kali', seva: 'Raksha Kavach & Chadhawa', priceInr: 851, banner: '' },
+      { id: 't2', state: 'West Bengal', city: 'Birbhum', name: 'Tarapith Shaktipeeth', deity: 'Maa Tara', seva: 'Shakti Archana & Havan', priceInr: 1251, banner: 'b5' },
+      { id: 't3', state: 'West Bengal', city: 'Kolkata', name: 'Dakshineswar Kali Temple', deity: 'Maa Bhavatarini', seva: 'Pushpanjali & Bhog Seva', priceInr: 751, banner: 'b3' },
+      { id: 't4', state: 'West Bengal', city: 'Hooghly', name: 'Tarakeswar Shiv Dham', deity: 'Baba Taraknath', seva: 'Jalabhishek & Rudrabhishek', priceInr: 651, banner: 'b1' },
+      { id: 't5', state: 'Uttar Pradesh', city: 'Varanasi', name: 'Kashi Vishwanath Dham', deity: 'Lord Shiva', seva: 'Laghu Rudrabhishek', priceInr: 1101, banner: 'b1' },
+      { id: 't6', state: 'Uttar Pradesh', city: 'Ayodhya', name: 'Hanuman Garhi Mandir', deity: 'Lord Hanuman', seva: 'Sindoor Chola & Sundarkand', priceInr: 551, banner: 'b2' },
+      { id: 't7', state: 'Madhya Pradesh', city: 'Ujjain', name: 'Chintamani Ganesh & Mahakal', deity: 'Ganesh / Mahakal', seva: 'Atharvashirsha & Bhasma Sankalp', priceInr: 751, banner: 'b4' },
+      { id: 't8', state: 'Uttarakhand', city: 'Haridwar', name: 'Har Ki Pauri Ganga Ghat', deity: 'Maa Ganga', seva: 'Evening Ganga Aarti & Deepdaan', priceInr: 501, banner: 'b4' },
+      { id: 't9', state: 'Odisha', city: 'Puri', name: 'Jagannath Dham Kshetra', deity: 'Lord Jagannath', seva: 'Dhwaja & Mahaprasad Seva', priceInr: 951, banner: 'b2' },
+      { id: 't10', state: 'Rajasthan', city: 'Sikar', name: 'Khatu Shyam Ji Mandir', deity: 'Baba Shyam', seva: 'Nishan & Rose Attar Chadhawa', priceInr: 751, banner: 'b5' }
+    ];
+
+    const darshanDays = [
+      { key: 'Sun', day: 'Sunday · Ravivar', deity: 'Surya Dev', desc: 'Source of vitality, radiance, and steady focus.', mantra: 'ॐ घृणि सूर्याय नमः', en: 'Om Ghrini Suryaya Namah', icon: '☀️', seva: 'Surya Arghya & Aditya Hridayam', rahu: '04:30 PM – 06:00 PM', pujaId: 'p3' },
+      { key: 'Mon', day: 'Monday · Somvar', deity: 'Lord Shiva', desc: 'The serene transformer and giver of stillness.', mantra: 'ॐ नमः शिवाय', en: 'Om Namah Shivaya', icon: '🔱', seva: 'Jalabhishek & Bilva Arpan', rahu: '07:30 AM – 09:00 AM', pujaId: 'p2' },
+      { key: 'Tue', day: 'Tuesday · Mangalvar', deity: 'Lord Hanuman', desc: 'Embodiment of devotion, courage, and protection.', mantra: 'ॐ हनुमते नमः', en: 'Om Hanumate Namah', icon: '🚩', seva: 'Sundarkand & Sindoor Chola', rahu: '03:00 PM – 04:30 PM', pujaId: 'p5' },
+      { key: 'Wed', day: 'Wednesday · Budhvar', deity: 'Lord Ganesha', desc: 'Remover of obstacles and lord of auspicious starts.', mantra: 'ॐ गं गणपतये नमः', en: 'Om Gam Ganapataye Namah', icon: '🐘', seva: 'Durva & Modak Archana', rahu: '12:00 PM – 01:30 PM', pujaId: 'p6' },
+      { key: 'Thu', day: 'Thursday · Guruvar', deity: 'Lord Vishnu', desc: 'The preserver who holds everything in balance.', mantra: 'ॐ नमो नारायणाय', en: 'Om Namo Narayanaya', icon: '🪷', seva: 'Tulsi Archana & Guru Seva', rahu: '01:30 PM – 03:00 PM', pujaId: 'p4' },
+      { key: 'Fri', day: 'Friday · Shukravar', deity: 'Maa Lakshmi', desc: 'Grace, abundance, and warmth in every household.', mantra: 'ॐ श्रीं महालक्ष्म्यै नमः', en: 'Om Shreem Mahalakshmyai Namah', icon: '🌺', seva: 'Sri Suktam & Lotus Offering', rahu: '10:30 AM – 12:00 PM', pujaId: 'p8' },
+      { key: 'Sat', day: 'Saturday · Shanivar', deity: 'Shani Dev', desc: 'Discipline, patience, and karmic steadiness.', mantra: 'ॐ शं शनैश्चराय नमः', en: 'Om Sham Shanaischaraya Namah', icon: '🪔', seva: 'Til Tel Deepdaan & Kavach', rahu: '09:00 AM – 10:30 AM', pujaId: 'p1' }
+    ];
+
+    const videoStories = [
+      { cls: 'vc-1', name: 'Ananya Chatterjee', loc: 'Toronto, Canada', ritual: 'Kalighat Raksha Kavach', quote: '“Hearing our family names and gotra chanted clearly in the Kalighat video brought peace to my parents.”' },
+      { cls: 'vc-2', name: 'Pt. Subhashish Mishra', loc: 'Vedic Purohit · Kashi', ritual: 'Authentic Sankalp Process', quote: '“Every online sankalp follows the exact traditional Vedic vidhi performed at the temple.”' },
+      { cls: 'vc-3', name: 'Rohan & Sneha Kulkarni', loc: 'Pune, India', ritual: 'Griha Shanti Kit', quote: '“The Sambrani cups and complete puja kit arrived in 2 days and smelled genuinely divine.”' },
+      { cls: 'vc-4', name: 'Debashis Roy', loc: 'London, UK', ritual: 'Tarapith Chadhawa', quote: '“Smooth WhatsApp updates and prasad reached my mother in Kolkata right on time.”' }
+    ];
+
+    // ======= STATE =======
+    let currentTab = 'home';
+    let currentCurrency = 'IN';
+    let mudra = 25;
+    let pujaCat = 'All';
+    let moolankFilter = 'All';
+    let rashiFilter = 'All';
+    let chadhawaDeity = 'All';
+    let shopCat = 'All';
+    let templeState = 'All';
+    let activeDayIdx = new Date().getDay();
+    let malaCount = 0;
+    let bellSoundOn = true;
+    let activeBooking = null;
+    let selectedTierMult = 1;
+    let selectedTierLabel = 'Individual Sankalp';
+    const cart = [];
+
+    // ======= HELPERS =======
+    function formatPrice(inr) {
+      const c = currencies[currentCurrency];
+      const val = currentCurrency === 'IN' ? Math.round(inr) : Math.max(1, Math.round(inr * c.rate));
+      return `${c.symbol}${val.toLocaleString()}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2300);
+    }
+
+    function addMudra(pts) {
+      mudra += pts;
+      document.getElementById('mudraPoints').textContent = mudra;
+    }
+
+    // Subtle synthesized temple bell via Web Audio API (no external audio files needed)
+    function playBellTone(freq = 660) {
+      if (!bellSoundOn) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!window._audioCtx) window._audioCtx = new AudioCtx();
+        const ctx = window._audioCtx;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + 1.1);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.1);
+      } catch (e) {}
+    }
+
+    // ======= TAB SWITCHING =======
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(`view-${tabId}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ======= CARD TEMPLATES =======
+    function pujaCardHtml(p) {
+      return `
+        <article class="card">
+          <div class="card-banner ${p.banner}">
+            <div class="tag-row">
+              <span class="tag">${p.cat}</span>
+              <span class="tag">Moolank ${p.moolank.join(', ')}</span>
+            </div>
+            <div style="font-size:11.5px; opacity:0.95;">📍 ${p.temple}</div>
+          </div>
+          <div class="card-body">
+            <h3>${p.title}</h3>
+            <p>${p.desc}</p>
+            <div class="meta-strip">Rashis: ${p.rashi.join(', ')}</div>
+            <div class="card-footer">
+              <span class="price">${formatPrice(p.priceInr)}</span>
+              <button class="btn-primary" onclick="openBookingById('puja','${p.id}')">Book Puja</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function samagriCardHtml(item) {
+      const inCart = cart.find(c => c.id === item.id);
+      const btnHtml = inCart
+        ? `<div class="inline-stepper">
+             <button onclick="changeCartById('${item.id}', -1)">−</button>
+             <span>${inCart.qty}</span>
+             <button onclick="changeCartById('${item.id}', 1)">+</button>
+           </div>`
+        : `<button class="btn-primary" onclick="addToCart('${item.id}')">Add</button>`;
+
+      return `
+        <article class="card">
+          <div class="samagri-art">
+            <span class="badge-pill" style="font-size:10px;">${item.cat}</span>
+            <span>${item.icon}</span>
+          </div>
+          <div class="card-body">
+            <h3>${item.title}</h3>
+            <p>${item.desc}</p>
+            <div class="card-footer">
+              <span class="price">${formatPrice(item.priceInr)}</span>
+              ${btnHtml}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // ======= RENDERERS =======
+    function renderHome() {
+      document.getElementById('homePujaGrid').innerHTML = pujas.slice(0, 4).map(pujaCardHtml).join('');
+      document.getElementById('homeSamagriGrid').innerHTML = samagriItems.slice(0, 4).map(samagriCardHtml).join('');
+      document.getElementById('videoRail').innerHTML = videoStories.map((v, idx) => `
+        <div class="video-card ${v.cls}" onclick="openVideoModal(${idx})">
+          <span class="tag">${v.ritual}</span>
+          <div class="play-circle">▶</div>
+          <div>
+            <strong style="display:block; font-size:14.5px;">${v.name}</strong>
+            <span style="font-size:11.5px; opacity:0.88;">${v.loc}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderPujaTab() {
+      const cats = ['All', 'Shaktipeeth', 'Jyotirlinga', 'Moolank', 'Rashi', 'Dosha Shanti'];
+      document.getElementById('pujaCatPills').innerHTML = cats.map(c =>
+        `<button class="pill ${pujaCat === c ? 'active' : ''}" onclick="setPujaCat('${c}')">${c}</button>`
+      ).join('');
+
+      const moolanks = ['All', 1, 2, 3, 4, 5, 6, 7, 8, 9];
+      document.getElementById('moolankPills').innerHTML = moolanks.map(m =>
+        `<button class="pill ${moolankFilter === m ? 'active' : ''}" onclick="setMoolankFilter(${m === 'All' ? "'All'" : m})">${m === 'All' ? 'All' : 'Moolank ' + m}</button>`
+      ).join('');
+
+      const filtered = pujas.filter(p => {
+        const matchCat = pujaCat === 'All' || p.cat === pujaCat;
+        const matchM = moolankFilter === 'All' || p.moolank.includes(moolankFilter);
+        const matchR = rashiFilter === 'All' || p.rashi.includes(rashiFilter);
+        return matchCat && matchM && matchR;
+      });
+
+      document.getElementById('pujaCountLabel').textContent = `Showing ${filtered.length} of ${pujas.length} rituals`;
+      document.getElementById('allPujaGrid').innerHTML = filtered.length
+        ? filtered.map(pujaCardHtml).join('')
+        : `<div style="grid-column:1/-1; background:#FFF; border:1px solid var(--border); border-radius:16px; padding:28px; text-align:center;">
+             <p style="margin-bottom:12px; color:var(--ink-muted);">No exact match for that combination. Try broadening one filter.</p>
+             <button class="btn-primary" onclick="resetPujaFilters()">Show All Pujas</button>
+           </div>`;
+    }
+
+    function setPujaCat(c) { pujaCat = c; renderPujaTab(); }
+    function setMoolankFilter(m) { moolankFilter = m; renderPujaTab(); }
+    function setRashiFilter(r) { rashiFilter = r; renderPujaTab(); }
+    function resetPujaFilters() {
+      pujaCat = 'All'; moolankFilter = 'All'; rashiFilter = 'All';
+      document.getElementById('rashiSelect').value = 'All';
+      renderPujaTab();
+    }
+
+    function renderChadhawaTab() {
+      const deities = ['All', 'Maa Durga / Kali', 'Lord Ganesh', 'Lord Hanuman', 'Devguru Brihaspati', 'Lord Krishna', 'Khatu Shyam Baba', 'Shani Dev'];
+      document.getElementById('deityChadhawaPills').innerHTML = deities.map(d =>
+        `<button class="pill ${chadhawaDeity === d ? 'active' : ''}" onclick="setChadhawaDeity('${d}')">${d}</button>`
+      ).join('');
+
+      const list = chadhawaDeity === 'All' ? chadhawas : chadhawas.filter(c => c.deity === chadhawaDeity);
+      document.getElementById('chadhawaGrid').innerHTML = list.map(c => `
+        <article class="card">
+          <div class="card-body">
+            <div class="tag-row" style="margin-bottom:8px;">
+              <span class="tag soft">${c.deity}</span>
+              <span class="tag gold">📍 ${c.temple}</span>
+            </div>
+            <h3>${c.title}</h3>
+            <div class="meta-strip">${c.offerings}</div>
+            <p>${c.desc}</p>
+            <div class="card-footer">
+              <span class="price">${formatPrice(c.priceInr)}</span>
+              <button class="btn-primary" onclick="openBookingById('chadhawa','${c.id}')">Offer Chadhawa</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+    function setChadhawaDeity(d) { chadhawaDeity = d; renderChadhawaTab(); }
+
+    function renderShopTab() {
+      const cats = ['All', 'Incense Sticks', 'Dhoop Cones', 'Havan Cups', 'Puja Kits', 'Idols & Yantras', 'Aura Sprays'];
+      document.getElementById('shopCatPills').innerHTML = cats.map(c =>
+        `<button class="pill ${shopCat === c ? 'active' : ''}" onclick="setShopCat('${c}')">${c}</button>`
+      ).join('');
+
+      const list = shopCat === 'All' ? samagriItems : samagriItems.filter(i => i.cat === shopCat);
+      document.getElementById('shopGrid').innerHTML = list.map(samagriCardHtml).join('');
+    }
+    function setShopCat(c) { shopCat = c; renderShopTab(); }
+
+    function checkPincode() {
+      const pin = document.getElementById('pincodeInput').value.trim();
+      const msg = document.getElementById('pincodeMsg');
+      if (!/^\d{6}$/.test(pin)) {
+        msg.style.color = '#B42318';
+        msg.textContent = 'Please enter a valid 6-digit Indian pincode.';
+        return;
+      }
+      const eta = new Date(Date.now() + 3 * 86400000).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+      msg.style.color = '#166534';
+      msg.textContent = `✓ Deliverable to ${pin} · Estimated arrival by ${eta}`;
+    }
+
+    // ======= TODAY'S DARSHAN =======
+    function renderDarshan() {
+      const d = darshanDays[activeDayIdx];
+      document.getElementById('darshanDayLabel').textContent = `TODAY'S DARSHAN · ${d.day.toUpperCase()}`;
+      document.getElementById('darshanDeity').textContent = d.deity;
+      document.getElementById('darshanDesc').textContent = d.desc;
+      document.getElementById('darshanMantra').textContent = d.mantra;
+      document.getElementById('darshanMantraEn').textContent = `${d.en} · Chant 108 times`;
+      document.getElementById('deityIcon').textContent = d.icon;
+
+      const linked = pujas.find(p => p.id === d.pujaId) || pujas[0];
+      document.getElementById('linkedPujaTitle').textContent = `${linked.title} (${formatPrice(linked.priceInr)})`;
+      document.getElementById('linkedPujaBtn').onclick = () => openBookingById('puja', linked.id);
+
+      document.getElementById('daySwitcher').innerHTML = darshanDays.map((item, idx) =>
+        `<button class="day-btn ${idx === activeDayIdx ? 'active' : ''}" onclick="setDay(${idx})">${item.key}</button>`
+      ).join('');
+    }
+
+    function setDay(idx) { activeDayIdx = idx; renderDarshan(); }
+
+    function toggleBellSound() {
+      bellSoundOn = !bellSoundOn;
+      document.getElementById('soundToggleBtn').textContent = bellSoundOn ? '🔔 Bell: ON' : '🔕 Bell: OFF';
+      if (bellSoundOn) playBellTone(720);
+    }
+
+    function doOffering(symbol, msg) {
+      playBellTone(symbol === '🐚' ? 392 : 698);
+      const icon = document.getElementById('deityIcon');
+      icon.classList.add('glow');
+      setTimeout(() => icon.classList.remove('glow'), 420);
+
+      const stage = document.getElementById('darshanStage');
+      for (let i = 0; i < 7; i++) {
+        const el = document.createElement('span');
+        el.className = 'petal';
+        el.textContent = symbol;
+        el.style.left = `${10 + Math.random() * 80}%`;
+        el.style.animationDelay = `${i * 0.07}s`;
+        stage.appendChild(el);
+        setTimeout(() => el.remove(), 1600);
+      }
+
+      document.getElementById('darshanFeedback').textContent = `${msg} · +5 Punya Mudra`;
+      addMudra(5);
+    }
+
+    function incrementMala() {
+      playBellTone(528);
+      malaCount += 1;
+      if (malaCount >= 108) {
+        addMudra(25);
+        showToast('🙏 108 Jap Mala completed! +25 Bonus Punya Mudra');
+        malaCount = 0;
+      }
+      document.getElementById('malaCount').textContent = malaCount;
+    }
+
+    function resetMala() {
+      malaCount = 0;
+      document.getElementById('malaCount').textContent = 0;
+    }
+
+    function copyMantra() {
+      navigator.clipboard?.writeText(document.getElementById('darshanMantra').textContent);
+      showToast('Mantra copied to clipboard');
+    }
+
+    // ======= TEMPLES TAB =======
+    function renderTemplesTab() {
+      const states = ['All', 'West Bengal', 'Uttar Pradesh', 'Madhya Pradesh', 'Uttarakhand', 'Odisha', 'Rajasthan'];
+      document.getElementById('templeStatePills').innerHTML = states.map(s =>
+        `<button class="pill ${templeState === s ? 'active' : ''}" onclick="setTempleState('${s}')">${s}</button>`
+      ).join('');
+
+      const list = templeState === 'All' ? temples : temples.filter(t => t.state === templeState);
+      document.getElementById('templeGrid').innerHTML = list.map(t => `
+        <article class="card">
+          <div class="card-banner ${t.banner}">
+            <div class="tag-row">
+              <span class="tag">${t.state}</span>
+              <span class="tag">✓ Verified Purohit</span>
+            </div>
+            <div style="font-size:12px;">📍 ${t.city}</div>
+          </div>
+          <div class="card-body">
+            <h3>${t.name}</h3>
+            <p>Presiding Deity: <strong>${t.deity}</strong><br/>Signature Seva: ${t.seva}</p>
+            <div class="card-footer">
+              <span class="price">From ${formatPrice(t.priceInr)}</span>
+              <button class="btn-primary" onclick="openBookingById('temple','${t.id}')">Book Sankalp</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+    function setTempleState(s) { templeState = s; renderTemplesTab(); }
+
+    // ======= PANCHANG TAB =======
+    function renderPanchang() {
+      const input = document.getElementById('panchangDatePicker');
+      const d = input.value ? new Date(input.value + 'T09:00:00') : new Date();
+      const dayIdx = d.getDay();
+      const info = darshanDays[dayIdx];
+
+      const tithis = ['Pratipada', 'Dwitiya', 'Tritiya', 'Chaturthi', 'Panchami', 'Shashthi', 'Saptami', 'Ashtami', 'Navami', 'Dashami', 'Ekadashi', 'Dwadashi', 'Trayodashi', 'Chaturdashi', 'Purnima'];
+      const nakshatras = ['Ashwini', 'Rohini', 'Mrigashira', 'Punarvasu', 'Pushya', 'Magha', 'Hasta', 'Swati', 'Anuradha', 'Shravana', 'Revati'];
+
+      const dayOfMonth = d.getDate();
+      const paksha = dayOfMonth <= 15 ? 'Shukla Paksha' : 'Krishna Paksha';
+      const tithiName = tithis[(dayOfMonth - 1) % 15];
+      const nakName = nakshatras[(dayOfMonth + d.getMonth()) % nakshatras.length];
+
+      document.getElementById('panchangWeekdayTag').textContent = info.day.toUpperCase();
+      document.getElementById('panchangFormattedDate').textContent = d.toLocaleDateString('en-IN', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+      document.getElementById('pVaraDeity').textContent = `${info.day.split('·')[1].trim()} · ${info.deity}`;
+      document.getElementById('pTithi').textContent = `${paksha} ${tithiName}`;
+      document.getElementById('pNakshatra').textContent = nakName;
+      document.getElementById('pRahuKaal').textContent = info.rahu;
+      document.getElementById('pRecommendedSeva').textContent = info.seva;
+    }
+
+    // ======= BOOKING MODAL =======
+    function openBookingById(type, id) {
+      let item;
+      if (type === 'puja') {
+        const p = pujas.find(x => x.id === id);
+        item = { title: p.title, location: p.temple, baseInr: p.priceInr, hasTiers: true };
+      } else if (type === 'chadhawa') {
+        const c = chadhawas.find(x => x.id === id);
+        item = { title: c.title, location: c.temple, baseInr: c.priceInr, hasTiers: true };
+      } else {
+        const t = temples.find(x => x.id === id);
+        item = { title: `${t.seva} (${t.name})`, location: `${t.city}, ${t.state}`, baseInr: t.priceInr, hasTiers: true };
+      }
+
+      activeBooking = item;
+      selectedTierMult = 1;
+      selectedTierLabel = 'Individual';
+      renderBookingModal();
+      document.getElementById('bookingOverlay').classList.add('open');
+    }
+
+    function renderBookingModal() {
+      if (!activeBooking) return;
+      const finalInr = Math.round(activeBooking.baseInr * selectedTierMult);
+      document.getElementById('modalTitle').textContent = activeBooking.title;
+      document.getElementById('modalSubtitle').textContent = `📍 ${activeBooking.location} · ${selectedTierLabel} (${formatPrice(finalInr)})`;
+      document.getElementById('modalSubmitBtn').textContent = `Confirm Sankalp (${formatPrice(finalInr)})`;
+
+      const tiers = [
+        { label: 'Individual', mult: 1, note: '1 Name' },
+        { label: 'Family (Up to 4)', mult: 1.4, note: 'Couple / Family' },
+        { label: 'Maha + Deep', mult: 1.85, note: 'With Akhand Deep' }
+      ];
+
+      document.getElementById('tierGrid').innerHTML = tiers.map(t => `
+        <div class="tier-card ${selectedTierMult === t.mult ? 'active' : ''}" onclick="selectTier(${t.mult}, '${t.label}')">
+          <span>${t.label}</span>
+          <strong>${formatPrice(activeBooking.baseInr * t.mult)}</strong>
+          <small style="color:var(--ink-muted); font-size:10.5px;">${t.note}</small>
+        </div>
+      `).join('');
+    }
+
+    function selectTier(mult, label) {
+      selectedTierMult = mult;
+      selectedTierLabel = label;
+      renderBookingModal();
+    }
+
+    function togglePrasadAddress() {
+      document.getElementById('prasadAddressWrap').style.display =
+        document.getElementById('needPrasad').checked ? 'block' : 'none';
+    }
+
+    function sendBookingToWhatsApp() {
+      const name = document.getElementById('devoteeName').value.trim();
+      const gotra = document.getElementById('devoteeGotra').value.trim() || 'Not specified';
+      const phone = document.getElementById('devoteePhone').value.trim();
+      const prasad = document.getElementById('needPrasad').checked;
+      const addr = document.getElementById('prasadAddress').value.trim();
+
+      if (!name || !phone) return showToast('Enter Devotee Name and WhatsApp number');
+
+      const finalInr = Math.round(activeBooking.baseInr * selectedTierMult);
+      const msg = [
+        'Namaste My Puja! New Sankalp Booking:',
+        `Seva: ${activeBooking.title}`,
+        `Package: ${selectedTierLabel}`,
+        `Temple: ${activeBooking.location}`,
+        `Dakshina: ${formatPrice(finalInr)}`,
+        `Devotee Name(s): ${name}`,
+        `Gotra: ${gotra}`,
+        `WhatsApp: ${phone}`,
+        prasad ? `Prasad Address: ${addr || 'Will share shortly'}` : 'Prasad Delivery: No'
+      ].join('\n');
+
+      addMudra(50);
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+      closeModal('bookingOverlay');
+      showToast('Sankalp sent via WhatsApp · +50 Punya Mudra');
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      const name = document.getElementById('devoteeName').value.trim();
+      addMudra(50);
+      showToast(`Namaste ${name}! Booking recorded (+50 Punya Mudra)`);
+      e.target.reset();
+      togglePrasadAddress();
+      closeModal('bookingOverlay');
+    }
+
+    // ======= CART LOGIC =======
+    function addToCart(id) {
+      const item = samagriItems.find(i => i.id === id);
+      if (!item) return;
+      const existing = cart.find(c => c.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ ...item, qty: 1 });
+      updateCartUI();
+      renderHome();
+      renderShopTab();
+      showToast(`${item.title} added`);
+    }
+
+    function changeCartById(id, delta) {
+      const idx = cart.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartUI();
+      renderHome();
+      renderShopTab();
+    }
+
+    function updateCartUI() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const subtotalInr = cart.reduce((s, i) => s + i.priceInr * i.qty, 0);
+      const maxRedeem = Math.min(mudra, Math.floor(subtotalInr * 0.15));
+      const chk = document.getElementById('redeemMudraChk');
+      const discountInr = chk && chk.checked ? maxRedeem : 0;
+      const finalInr = Math.max(0, subtotalInr - discountInr);
+
+      document.getElementById('cartCount').textContent = count;
+      document.getElementById('cartTotal').textContent = formatPrice(finalInr);
+
+      const mudraRow = document.getElementById('redeemMudraRow');
+      if (cart.length && maxRedeem > 0) {
+        mudraRow.style.display = 'flex';
+        document.getElementById('redeemMudraLabel').textContent = `Redeem ${maxRedeem} Punya Mudra (Save ${formatPrice(maxRedeem)})`;
+      } else {
+        mudraRow.style.display = 'none';
+      }
+
+      const list = document.getElementById('cartItems');
+      if (!cart.length) {
+        list.innerHTML = '<p style="color:var(--ink-muted); font-size:13px; padding:12px 0;">Your cart is empty. Visit the E-Shop tab to add items.</p>';
+        return;
+      }
+      list.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <div>
+            <strong>${item.title}</strong>
+            <div style="font-size:11.5px; color:var(--ink-muted);">${formatPrice(item.priceInr)} each</div>
+          </div>
+          <div class="qty-ctrl">
+            <button onclick="changeCartById('${item.id}', -1)">−</button>
+            <span>${item.qty}</span>
+            <button onclick="changeCartById('${item.id}', 1)">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function checkoutCartWhatsApp() {
+      if (!cart.length) return showToast('Add items to your cart first');
+      const lines = cart.map(i => `• ${i.title} x${i.qty} (${formatPrice(i.priceInr * i.qty)})`);
+      const msg = ['Namaste My Puja! Samagri E-Shop Order:', ...lines, `Total: ${document.getElementById('cartTotal').textContent}`].join('\n');
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function checkoutCartDemo() {
+      if (!cart.length) return showToast('Cart is empty');
+      showToast('Checkout ready — wire Razorpay or Stripe key here.');
+      closeModal('cartOverlay');
+    }
+
+    // ======= SEARCH & VIDEO =======
+    function initSearch() {
+      const input = document.getElementById('globalSearch');
+      const box = document.getElementById('searchResults');
+      const index = [
+        ...pujas.map(p => ({ type: 'Puja', title: p.title, sub: p.temple, priceInr: p.priceInr, run: () => { switchTab('pujas'); openBookingById('puja', p.id); } })),
+        ...chadhawas.map(c => ({ type: 'Chadhawa', title: c.title, sub: c.deity, priceInr: c.priceInr, run: () => { switchTab('chadhawa'); openBookingById('chadhawa', c.id); } })),
+        ...samagriItems.map(s => ({ type: 'Samagri', title: s.title, sub: s.cat, priceInr: s.priceInr, run: () => { switchTab('shop'); addToCart(s.id); } })),
+        ...temples.map(t => ({ type: 'Temple', title: t.name, sub: `${t.city}, ${t.state}`, priceInr: t.priceInr, run: () => { switchTab('temples'); openBookingById('temple', t.id); } }))
+      ];
+
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        if (!q) { box.classList.remove('open'); return; }
+        const matches = index.filter(i => i.title.toLowerCase().includes(q) || i.sub.toLowerCase().includes(q)).slice(0, 6);
+        box.innerHTML = matches.length
+          ? matches.map((m, idx) => `
+              <div class="search-item" data-idx="${idx}">
+                <div><span class="search-type">${m.type} · ${m.sub}</span><strong>${m.title}</strong></div>
+                <strong style="color:var(--saffron);">${formatPrice(m.priceInr)}</strong>
+              </div>`).join('')
+          : '<div class="search-item" style="color:var(--ink-muted);">No matches found.</div>';
+
+        box.querySelectorAll('.search-item[data-idx]').forEach(el => {
+          el.addEventListener('click', () => {
+            matches[Number(el.dataset.idx)].run();
+            box.classList.remove('open');
+            input.value = '';
+          });
+        });
+        box.classList.add('open');
+      });
+
+      document.addEventListener('click', e => {
+        if (!e.target.closest('.search-wrap')) box.classList.remove('open');
+      });
+    }
+
+    function openVideoModal(idx) {
+      const v = videoStories[idx];
+      document.getElementById('videoModalTitle').textContent = `${v.name} · ${v.ritual}`;
+      document.getElementById('videoModalQuote').textContent = v.quote;
+      document.getElementById('videoModalMeta').textContent = `Location: ${v.loc}`;
+      document.getElementById('videoOverlay').classList.add('open');
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    // ======= INIT & EVENTS =======
+    document.getElementById('currencySelect').addEventListener('change', e => {
+      currentCurrency = e.target.value;
+      renderAll();
+      showToast(`Currency updated to ${e.target.options[e.target.selectedIndex].text}`);
+    });
+
+    document.getElementById('openCartBtn').addEventListener('click', () => {
+      updateCartUI();
+      document.getElementById('cartOverlay').classList.add('open');
+    });
+
+    ['bookingOverlay', 'cartOverlay', 'videoOverlay'].forEach(id => {
+      document.getElementById(id).addEventListener('click', e => {
+        if (e.target.id === id) closeModal(id);
+      });
+    });
+
+    function renderAll() {
+      renderHome();
+      renderPujaTab();
+      renderChadhawaTab();
+      renderShopTab();
+      renderDarshan();
+      renderTemplesTab();
+      updateCartUI();
+    }
+
+    // Set today's date in Panchang picker
+    const todayIso = new Date().toISOString().split('T')[0];
+    document.getElementById('panchangDatePicker').value = todayIso;
+    document.getElementById('waFloatLink').href =
+      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Namaste My Puja! I need help booking a puja.')}`;
+
+    renderAll();
+    renderPanchang();
+    initSearch();
+  </script>
+</body>
+</html>
