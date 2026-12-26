@@ -2420,5 +2420,166 @@
     document.getElementById('upiModalTitle').textContent = 'Order Confirmation Receipt';
   }
 </script>
+  <style>
+  .card-banner.has-sacred-photo {
+    height: 158px !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  }
+  .card-banner.has-sacred-photo .tag {
+    background: rgba(24, 10, 6, 0.58);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+  .sacred-photo-top {
+    width: 100%;
+    height: 148px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #5A1B14, #A63C1C);
+  }
+  .sacred-photo-top img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+  }
+  .card:hover .sacred-photo-top img {
+    transform: scale(1.04);
+  }
+  .pillar-art.has-sacred-photo {
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+  }
+</style>
+
+<script>
+  (function () {
+    function wm(file) {
+      return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file) + '?width=720';
+    }
+
+    const SACRED_PHOTOS = [
+      { key: 'kalighat', file: 'Kalighat_temple.jpg', alt: 'Kalighat Shaktipeeth, Kolkata' },
+      { key: 'tarapith', file: 'Tarapith_Tarama_Temple.jpg', alt: 'Tarapith Shaktipeeth, West Bengal' },
+      { key: 'dakshineswar', file: 'The_famous_Dakshineswar_Kali_Temple.jpg', alt: 'Dakshineswar Kali Temple, Kolkata' },
+      { key: 'tarakeswar', file: 'Entrance_gate_of_the_Tarakeswar_Shiva_Temple_in_Hooghly,_West_Bengal,_India,_photographed_by_Yogabrata_Chakraborty,_on_August_14,_2023.jpg', alt: 'Tarakeswar Shiv Dham, Hooghly' },
+      { key: 'kashi vishwanath', file: 'Kashi_Vishwanath.jpg', alt: 'Kashi Vishwanath Dham, Varanasi' },
+      { key: 'konark', file: 'Sun_Temple_at_Konark,Odisha,India.jpg', alt: 'Konark Sun Temple, Odisha' },
+      { key: 'brihaspati', file: 'Ganga_Aarti_in_evening_at_Dashashwamedh_ghat,_Varanasi.jpg', alt: 'Sacred Varanasi Ghat & Brihaspati Dham' },
+      { key: 'hanuman garhi', file: 'Hanuman_Garhi_Temple,_a_major_religious_site_in_Ayodhya_utter_pradesh.jpg', alt: 'Hanuman Garhi Mandir, Ayodhya' },
+      { key: 'mahakal', file: 'Mahakal_Temple_Ujjain.JPG', alt: 'Mahakaleshwar & Chintamani Ganesh, Ujjain' },
+      { key: 'chintamani ganesh', file: 'Chintamann_Ganesh_Temple_Ujjain_-_panoramio.jpg', alt: 'Chintamani Ganesh Mandir, Ujjain' },
+      { key: 'mahalakshmi', file: 'Mahalakshmi_temple,_Kolhapur.jpg', alt: 'Mahalakshmi Mandir, Kolhapur' },
+      { key: 'har ki pauri', file: 'Har_Ki_Pauri,_Haridwar.jpg', alt: 'Har Ki Pauri Ganga Ghat, Haridwar' },
+      { key: 'jagannath', file: 'Shri_Jagannath_temple.jpg', alt: 'Jagannath Dham Kshetra, Puri' },
+      { key: 'khatu shyam', file: 'Khatu_Shyam_Ji_-_panoramio.jpg', alt: 'Khatu Shyam Ji Mandir, Rajasthan' },
+      { key: 'banke bihari', file: 'Banke_Bihari_Vrindavan.jpg', alt: 'Banke Bihari Mandir, Vrindavan' },
+      { key: 'vrindavan dham', file: 'Banke_Bihari_Vrindavan.jpg', alt: 'Vrindavan Dham, Mathura' },
+      { key: 'shani shingnapur', file: 'Shree_Shanidev_Temple,_Shani_Shingnapur.jpg', alt: 'Shree Shanidev Temple, Shani Shingnapur' }
+    ];
+
+    const PILLAR_PHOTOS = {
+      'art-puja': '(A)_puja_fire,_Havanam.jpg',
+      'art-chadhawa': 'Lady_Offering_Diya_to_the_God.jpg',
+      'art-samagri': 'Diya_Lamp.jpg'
+    };
+
+    function findPhoto(text) {
+      const lower = (text || '').toLowerCase();
+      for (let i = 0; i < SACRED_PHOTOS.length; i++) {
+        if (lower.includes(SACRED_PHOTOS[i].key)) return SACRED_PHOTOS[i];
+      }
+      return null;
+    }
+
+    function applySacredPhotos() {
+      // 1. Decorate Puja, Shakti Peeth, Mandir & Chadhawa cards (skip E-Shop cart products)
+      document.querySelectorAll('.card').forEach(function (card) {
+        if (card.dataset.photoApplied === '1') return;
+        const text = card.textContent || '';
+        if (/add to cart/i.test(text)) return;
+
+        const match = findPhoto(text);
+        if (!match) return;
+
+        const url = wm(match.file);
+        const banner = card.querySelector('.card-banner');
+        if (banner) {
+          banner.classList.add('has-sacred-photo');
+          banner.style.backgroundImage =
+            'linear-gradient(180deg, rgba(24, 10, 6, 0.25) 0%, rgba(24, 10, 6, 0.78) 100%), url("' + url + '")';
+        } else if (!card.querySelector('.sacred-photo-top')) {
+          const wrap = document.createElement('div');
+          wrap.className = 'sacred-photo-top';
+          const img = document.createElement('img');
+          img.src = url;
+          img.alt = match.alt;
+          img.loading = 'lazy';
+          img.onerror = function () { wrap.remove(); };
+          wrap.appendChild(img);
+          card.insertBefore(wrap, card.firstChild);
+        }
+        card.dataset.photoApplied = '1';
+      });
+
+      // 2. Decorate Home Pillar cards
+      document.querySelectorAll('.pillar-art').forEach(function (art) {
+        if (art.dataset.photoApplied === '1') return;
+        for (const cls in PILLAR_PHOTOS) {
+          if (art.classList.contains(cls)) {
+            art.classList.add('has-sacred-photo');
+            art.style.backgroundImage =
+              'linear-gradient(180deg, rgba(38, 14, 8, 0.35) 0%, rgba(38, 14, 8, 0.72) 100%), url("' + wm(PILLAR_PHOTOS[cls]) + '")';
+            art.dataset.photoApplied = '1';
+            break;
+          }
+        }
+      });
+    }
+
+    // 3. Bonus fix: Upgrade UPI QR image to QuickChart so the QR code renders reliably
+    const qrImg = document.getElementById('upiQrImg');
+    if (qrImg) {
+      const qrObs = new MutationObserver(function () {
+        const src = qrImg.getAttribute('src') || '';
+        if (src.includes('api.qrserver.com')) {
+          const match = src.match(/data=([^&]+)/);
+          if (match) {
+            qrImg.onerror = function () {
+              qrImg.onerror = null;
+              qrImg.src = src;
+            };
+            qrImg.src = 'https://quickchart.io/qr?size=220&margin=2&text=' + match[1];
+          }
+        }
+      });
+      qrObs.observe(qrImg, { attributes: true, attributeFilter: ['src'] });
+    }
+
+    // Re-apply automatically whenever filters or tabs re-render cards
+    let rafId = null;
+    const domObs = new MutationObserver(function () {
+      if (rafId) return;
+      rafId = requestAnimationFrame(function () {
+        rafId = null;
+        applySacredPhotos();
+      });
+    });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        applySacredPhotos();
+        domObs.observe(document.body, { childList: true, subtree: true });
+      });
+    } else {
+      applySacredPhotos();
+      domObs.observe(document.body, { childList: true, subtree: true });
+    }
+  })();
+</script>
 </body>
 </html>
