@@ -2123,6 +2123,301 @@
     renderAll();
     renderPanchang();
     initSearch();
-  </script>
+  </script<style>
+  .upi-summary-box {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 13.5px;
+  }
+  .upi-summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+    color: var(--ink-muted);
+  }
+  .upi-summary-row:last-child { margin-bottom: 0; }
+  .upi-summary-total {
+    border-top: 1px dashed var(--border);
+    padding-top: 8px;
+    margin-top: 8px;
+    font-weight: 700;
+    font-size: 15.5px;
+    color: var(--ink-dark);
+  }
+  .upi-qr-wrap {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .upi-qr-wrap img {
+    width: 220px;
+    height: 220px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+    padding: 6px;
+    display: block;
+    margin: 0 auto 10px;
+  }
+  .upi-id-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--saffron-soft);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 10px 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-dark);
+  }
+  .upi-copy-btn {
+    background: var(--saffron);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .upi-copy-btn:hover { background: var(--saffron-hover); }
+  .upi-apps-note { font-size: 12px; color: var(--ink-muted); margin-top: 8px; }
+  .upi-utr-box { margin-top: 12px; display: grid; gap: 8px; }
+  .upi-utr-box label { font-size: 13px; font-weight: 600; color: var(--ink-dark); }
+  .upi-utr-box input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-card);
+    color: var(--ink-dark);
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+  .upi-utr-error { color: #B42318; font-size: 12px; display: none; }
+  .upi-receipt-card {
+    background: var(--gold-soft);
+    border: 1px solid var(--gold);
+    border-radius: 14px;
+    padding: 16px;
+    display: grid;
+    gap: 8px;
+    font-size: 13.5px;
+  }
+  .upi-receipt-badge {
+    display: inline-block;
+    background: #1B7A3E;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    width: fit-content;
+  }
+</style>
+
+<div class="overlay" id="upiOverlay">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-head">
+      <h3 id="upiModalTitle">Direct UPI Payment</h3>
+      <button onclick="closeModal('upiOverlay')" style="font-size:20px;">&#10005;</button>
+    </div>
+
+    <div id="upiPayStep">
+      <div class="upi-summary-box" id="upiOrderSummary"></div>
+
+      <div class="upi-qr-wrap">
+        <img id="upiQrImg" alt="UPI Payment QR Code" src="" />
+        <div class="upi-id-pill">
+          <span>UPI ID: <strong id="upiIdText">1993jg@yescred</strong></span>
+          <button type="button" class="upi-copy-btn" onclick="copyUpiId()">Copy UPI ID</button>
+        </div>
+        <div class="upi-apps-note">Scan with GPay, PhonePe, Paytm, BHIM or any UPI app</div>
+        <div style="margin-top:12px;">
+          <a id="upiPayAppLink" href="#" class="btn-primary" style="display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 18px; width:100%; text-decoration:none;">
+            Pay with UPI App (GPay / PhonePe / Paytm / BHIM)
+          </a>
+        </div>
+      </div>
+
+      <form id="upiConfirmForm" onsubmit="confirmUpiOrder(event)" class="upi-utr-box">
+        <label for="upiUtrInput">Enter 12-Digit UPI Transaction ID / UTR Number</label>
+        <input type="text" id="upiUtrInput" maxlength="12" inputmode="numeric" placeholder="e.g. 412345678901" required />
+        <div id="upiUtrError" class="upi-utr-error">Please enter a valid 12-digit numeric UPI Transaction ID / UTR number.</div>
+        <button type="submit" class="btn-primary" style="padding:11px; width:100%; margin-top:4px;">Confirm Payment &amp; Place Order</button>
+      </form>
+    </div>
+
+    <div id="upiReceiptStep" style="display:none;">
+      <div class="upi-receipt-card" id="upiReceiptContent"></div>
+      <button type="button" class="btn-primary" style="padding:11px; width:100%; margin-top:14px;" onclick="closeModal('upiOverlay')">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const modalBtn = document.getElementById('modalSubmitBtn');
+    if (modalBtn) modalBtn.textContent = 'Proceed to UPI Payment';
+    const cartBtn = document.querySelector('#cartOverlay button[onclick="checkoutCartDemo()"]');
+    if (cartBtn) cartBtn.textContent = 'Pay via UPI (QR / App)';
+    const upiOverlay = document.getElementById('upiOverlay');
+    if (upiOverlay) {
+      upiOverlay.addEventListener('click', function (e) {
+        if (e.target.id === 'upiOverlay') closeModal('upiOverlay');
+      });
+    }
+  })();
+
+  let pendingUpiOrder = null;
+
+  function escUpiHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function openUpiPaymentModal(order) {
+    pendingUpiOrder = order;
+    const amountNum = Math.max(1, Math.round(order.amountInr));
+    const cleanNote = String(order.note || 'My Puja Order').slice(0, 50);
+    const upiUri = 'upi://pay?pa=1993jg@yescred&pn=My%20Puja&am=' + amountNum + '&cu=INR&tn=' + encodeURIComponent(cleanNote);
+    const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(upiUri);
+
+    const summaryEl = document.getElementById('upiOrderSummary');
+    summaryEl.innerHTML =
+      '<div class="upi-summary-row"><span>Order</span><strong>' + escUpiHtml(order.title) + '</strong></div>' +
+      '<div class="upi-summary-row"><span>Details</span><span>' + escUpiHtml(order.details) + '</span></div>' +
+      (order.devoteeName ? '<div class="upi-summary-row"><span>Devotee</span><span>' + escUpiHtml(order.devoteeName) + '</span></div>' : '') +
+      '<div class="upi-summary-row upi-summary-total"><span>Total Payable (INR)</span><span>' + formatPrice(order.amountInr) + ' (&#8377;' + amountNum + ')</span></div>';
+
+    document.getElementById('upiQrImg').src = qrUrl;
+    document.getElementById('upiPayAppLink').href = upiUri;
+    document.getElementById('upiUtrInput').value = '';
+    document.getElementById('upiUtrError').style.display = 'none';
+    document.getElementById('upiPayStep').style.display = 'block';
+    document.getElementById('upiReceiptStep').style.display = 'none';
+    document.getElementById('upiModalTitle').textContent = 'Direct UPI Payment';
+    openModal('upiOverlay');
+  }
+
+  function copyUpiId() {
+    const upiId = '1993jg@yescred';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(upiId).then(function () {
+        showToast('UPI ID ' + upiId + ' copied!');
+      });
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = upiId;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('UPI ID ' + upiId + ' copied!');
+    }
+  }
+
+  function submitBooking(e) {
+    e.preventDefault();
+    const devoteeName = document.getElementById('devoteeName').value.trim();
+    const devoteeGotra = document.getElementById('devoteeGotra').value.trim();
+    const devoteePhone = document.getElementById('devoteePhone').value.trim();
+    const needPrasad = document.getElementById('needPrasad').checked;
+    const prasadAddress = document.getElementById('prasadAddress').value.trim();
+    const finalInr = Math.round(activeBooking.baseInr * selectedTierMult);
+
+    closeModal('bookingOverlay');
+    openUpiPaymentModal({
+      type: 'puja',
+      title: activeBooking.title,
+      details: selectedTierLabel + (activeBooking.location ? ' • ' + activeBooking.location : ''),
+      amountInr: finalInr,
+      note: 'Puja: ' + activeBooking.title + ' - ' + devoteeName,
+      devoteeName: devoteeName,
+      devoteeGotra: devoteeGotra,
+      devoteePhone: devoteePhone,
+      needPrasad: needPrasad,
+      prasadAddress: prasadAddress
+    });
+  }
+
+  function checkoutCartDemo() {
+    if (!cart.length) return showToast('Add items to your cart first');
+    const subtotalInr = cart.reduce(function (s, i) { return s + i.priceInr * i.qty; }, 0);
+    const maxRedeem = Math.min(mudra, Math.floor(subtotalInr * 0.15));
+    const chk = document.getElementById('redeemMudraChk');
+    const discountInr = chk && chk.checked ? maxRedeem : 0;
+    const finalInr = Math.max(1, subtotalInr - discountInr);
+    const totalQty = cart.reduce(function (s, i) { return s + i.qty; }, 0);
+    const details = cart.map(function (i) { return i.title + ' x' + i.qty; }).join(', ');
+
+    closeModal('cartOverlay');
+    openUpiPaymentModal({
+      type: 'cart',
+      title: 'My Puja Order (' + totalQty + ' item' + (totalQty > 1 ? 's' : '') + ')',
+      details: details,
+      amountInr: finalInr,
+      note: 'My Puja Order - ' + totalQty + ' item(s)',
+      discountInr: discountInr
+    });
+  }
+
+  function confirmUpiOrder(e) {
+    e.preventDefault();
+    if (!pendingUpiOrder) return;
+    const utrInput = document.getElementById('upiUtrInput');
+    const utrError = document.getElementById('upiUtrError');
+    const utr = utrInput.value.trim();
+
+    if (!/^\d{12}$/.test(utr)) {
+      utrError.style.display = 'block';
+      utrInput.focus();
+      return;
+    }
+    utrError.style.display = 'none';
+
+    const orderId = 'MP-' + Date.now().toString().slice(-6);
+    if (pendingUpiOrder.type === 'puja') {
+      addMudra(50);
+      document.getElementById('bookingForm').reset();
+      togglePrasadAddress();
+      showToast('Namaste ' + pendingUpiOrder.devoteeName + '! Booking confirmed (+50 Punya Mudra)');
+    } else {
+      if (pendingUpiOrder.discountInr > 0) {
+        mudra = Math.max(0, mudra - pendingUpiOrder.discountInr);
+      }
+      const earned = Math.max(10, Math.round(pendingUpiOrder.amountInr / 50));
+      addMudra(earned);
+      cart = [];
+      const chk = document.getElementById('redeemMudraChk');
+      if (chk) chk.checked = false;
+      updateCartUI();
+      showToast('Order confirmed via UPI! (+' + earned + ' Punya Mudra)');
+    }
+
+    document.getElementById('upiReceiptContent').innerHTML =
+      '<span class="upi-receipt-badge">Payment Submitted &bull; Booking Confirmed</span>' +
+      '<div><strong>Order ID:</strong> ' + escUpiHtml(orderId) + '</div>' +
+      '<div><strong>Order:</strong> ' + escUpiHtml(pendingUpiOrder.title) + '</div>' +
+      '<div><strong>Package / Details:</strong> ' + escUpiHtml(pendingUpiOrder.details) + '</div>' +
+      (pendingUpiOrder.devoteeName ? '<div><strong>Devotee:</strong> ' + escUpiHtml(pendingUpiOrder.devoteeName) + (pendingUpiOrder.devoteePhone ? ' (' + escUpiHtml(pendingUpiOrder.devoteePhone) + ')' : '') + '</div>' : '') +
+      '<div><strong>Amount Paid:</strong> ' + formatPrice(pendingUpiOrder.amountInr) + ' (INR)</div>' +
+      '<div><strong>Paid To UPI ID:</strong> 1993jg@yescred</div>' +
+      '<div><strong>UTR / Transaction ID:</strong> <code>' + escUpiHtml(utr) + '</code></div>';
+
+    document.getElementById('upiPayStep').style.display = 'none';
+    document.getElementById('upiReceiptStep').style.display = 'block';
+    document.getElementById('upiModalTitle').textContent = 'Order Confirmation Receipt';
+  }
+</script>>
 </body>
 </html>
