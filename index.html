@@ -2307,7 +2307,7 @@
     document.getElementById('upiPayStep').style.display = 'block';
     document.getElementById('upiReceiptStep').style.display = 'none';
     document.getElementById('upiModalTitle').textContent = 'Direct UPI Payment';
-    openModal('upiOverlay');
+    document.getElementById('upiOverlay').classList.add('open');
   }
 
   function copyUpiId() {
@@ -2398,7 +2398,7 @@
       }
       const earned = Math.max(10, Math.round(pendingUpiOrder.amountInr / 50));
       addMudra(earned);
-      cart = [];
+      cart.length = 0;
       const chk = document.getElementById('redeemMudraChk');
       if (chk) chk.checked = false;
       updateCartUI();
