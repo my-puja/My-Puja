@@ -2,7 +2,7 @@
 
 ## Live Demo
 
-Visit the live application on GitHub Pages: **[https://jitughosh10-sys.github.io/My-Puja/](https://jitughosh10-sys.github.io/My-Puja/)**
+Visit the live application on GitHub Pages: **[https://my-puja.github.io/My-Puja/](https://my-puja.github.io/My-Puja/)**
 
 ---
 
@@ -42,8 +42,8 @@ Visit the live application on GitHub Pages: **[https://jitughosh10-sys.github.io
 
 ```text
 My-Puja/
-├── index.html   # Complete single-file devotional web application (HTML, CSS, and JS)
-└── README.md    # Project documentation
+├── index.html    # Complete single-file devotional web application (HTML, CSS, and JS)
+└── README.md     # Project documentation
 ```
 
 ---
@@ -53,12 +53,13 @@ My-Puja/
 Because **My Puja** is a self-contained static HTML file with no build dependencies, you can run it directly in any modern web browser:
 
 1. **View Online:**
-   - Open [https://jitughosh10-sys.github.io/My-Puja/](https://jitughosh10-sys.github.io/My-Puja/).
+   - Open [https://my-puja.github.io/My-Puja/](https://my-puja.github.io/My-Puja/).
 
 2. **Clone or download the repository:**
    - Click **Code → Download ZIP** on the repository page and extract it, or clone using GitHub CLI:
      ```bash
-     gh repo clone jitughosh10-sys/My-Puja
+     gh repo clone my-puja/My-Puja
      cd My-Puja
      ```
-   - Open `index.html` directly in Chrome, Edge, Firefox, or Safari.
+
+- Open `index.html` directly in Chrome, Edge, Firefox, or Safari.
